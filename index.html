@@ -253,7 +253,7 @@ body{font-weight:500}
 </svg>
 
 <nav class="menu" aria-label="Sections">
-  <button class="menu-btn snd" id="snd" type="button" aria-pressed="false" aria-label="Play music"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  <button class="menu-btn snd" id="snd" type="button" aria-pressed="true" aria-label="Mute music"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Menu"><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="menu-panel" id="menu-panel" hidden>
     <a href="#film" data-go="0">Welcome</a>
@@ -888,20 +888,21 @@ body{font-weight:500}
 })();
 
 /* Background music. The file is the supplied recording, untouched apart from its container, and plays at full
-   quality. Browsers only allow sound after the visitor has touched the page, so it starts on the first tap, swipe
-   or key press unless they have muted it; the button beside the menu turns it off and on, and the choice is kept. */
+   quality. It is on by default: it starts with the page where the browser allows that, and otherwise on the
+   visitor's first touch, click or key press, which is the earliest any browser lets a page make sound. The button
+   beside the menu mutes it for the rest of the visit; the next visit starts with music on again. */
 (function(){
   const btn=document.getElementById('snd'),au=new Audio();
-  au.preload='none';au.loop=true;au.src='audio/background.m4a';
-  let want=true;try{want=localStorage.getItem('music')!=='off'}catch(e){}
-  const sync=()=>{const on=!au.paused;btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',on?'Mute music':'Play music')};
+  au.preload='auto';au.loop=true;au.src='audio/background.m4a';
+  let want=true;try{want=sessionStorage.getItem('music')!=='off'}catch(e){}
+  /* the button shows the visitor's choice, so it reads "on" from the start */
+  const sync=()=>{btn.setAttribute('aria-pressed',want);btn.setAttribute('aria-label',want?'Mute music':'Play music')};
   const play=()=>{const p=au.play();if(p)p.catch(()=>{})};
-  au.addEventListener('play',sync);au.addEventListener('pause',sync);
   btn.addEventListener('click',()=>{
-    want=au.paused;try{localStorage.setItem('music',want?'on':'off')}catch(e){}
-    if(want)play();else au.pause();
+    want=!want;try{sessionStorage.setItem('music',want?'on':'off')}catch(e){}
+    sync();if(want)play();else au.pause();
   });
-  const GESTURES=['pointerup','touchend','click','keydown'];
+  const GESTURES=['pointerdown','pointerup','mousedown','touchstart','touchend','click','keydown'];
   const first=e=>{
     if(e.target.closest&&e.target.closest('#snd'))return;
     if(want&&au.paused)play();
@@ -909,8 +910,8 @@ body{font-weight:500}
   GESTURES.forEach(t=>addEventListener(t,first,{capture:true,passive:true}));
   au.addEventListener('playing',()=>GESTURES.forEach(t=>removeEventListener(t,first,{capture:true})),{once:true});
   /* quiet while the page is in the background */
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();else if(want&&au.currentTime>0)play()});
-  if(want)play();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();else if(want)play()});
+  sync();if(want)play();
 })();
 
 /* Countdown to the Tilak: 31 January 2027, 2 pm IST */
