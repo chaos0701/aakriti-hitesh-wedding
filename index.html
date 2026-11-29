@@ -7,7 +7,9 @@
 <script>/* invite.thehiteshaakritiwedding.in names the bride's family first */if(/^invite\./i.test(location.hostname))document.documentElement.classList.add("bride-first")</script>
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="preload" as="image" type="image/webp" href="pv/p0000.webp" media="(orientation: landscape)" fetchpriority="high">
-<link rel="preload" as="image" type="image/jpeg" href="frames/0-invite.jpg" media="(orientation: portrait)" fetchpriority="high">
+<script>/* the phone's opening frame: "Aakriti weds Hitesh" on the invite address, "Hitesh weds Aakriti" elsewhere */
+var INVITE_FRAME=document.documentElement.classList.contains("bride-first")?"frames/0-invite-bride.jpg":"frames/0-invite.jpg";
+(function(l){l.rel="preload";l.as="image";l.type="image/jpeg";l.href=INVITE_FRAME;l.media="(orientation: portrait)";l.fetchPriority="high";document.head.appendChild(l)})(document.createElement("link"))</script>
 <link rel="apple-touch-icon" href="logo.png">
 <meta property="og:title" content="Aakriti & Hitesh — Neemrana, 2027">
 <meta property="og:description" content="Join us at Neemrana Fort-Palace, 31 January to 1 February 2027.">
@@ -574,7 +576,7 @@ body{font-weight:500}
   /* --- phones: illustrated frames, cross-faded by scroll --- */
   /* pos keeps each frame's banner in view when a narrow screen crops the sides; tag is the event's dress colours. */
   const FRAMES=[
-    {src:'frames/0-invite.jpg',seg:0,pos:'30% 50%'},
+    {src:INVITE_FRAME,seg:0,pos:'30% 50%'},
     {src:'frames/1-tilak.jpg',seg:2,pos:'70% 50%',tag:['Theme','Pastel ethnics',['#F2C9CF','#CFE3D2','#D6D3EC','#F6E3C4']]},
     {src:'frames/2-sangeet.jpg',seg:3,pos:'30% 50%',tag:['Theme','Glitter & glam',['#1E1A17','#D3AE66','#C9CBD1']]},
     {src:'frames/3-haldi.jpg',seg:4,pos:'50% 50%',tag:['Theme','Marigold & sunlight',['#F5C518','#F28C28','#FFFFFF']]},
