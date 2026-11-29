@@ -1,6 +1,6 @@
 # Aakriti & Hitesh — wedding website
 
-Static site for GitHub Pages on **thehiteshaakritiwedding.in**: `index.html`, full-quality scroll frames in `hd/` (1920×1080 WebP, every frame of the 24 fps film), low-res preview frames in `pv/`, the six illustrated event frames for phones in `frames/` (1080×1913 JPEG, cross-faded by scroll), `logo.png` as the favicon, and a `CNAME` file holding the domain.
+Static site for GitHub Pages on **thehiteshaakritiwedding.in**: `index.html`, full-quality scroll frames in `hd/` (1920×1080 WebP, every frame of the 24 fps film), low-res preview frames in `pv/`, the illustrated event frames for phones in `frames/` (the artwork files exactly as supplied, cross-faded by scroll), the background music in `audio/`, `logo.png` as the favicon, and a `CNAME` file holding the domain.
 
 ## 1. Publish to GitHub Pages
 
@@ -51,12 +51,11 @@ GitHub Pages allows one custom domain per repository, so the same site is also p
 - After every push to the main site, run `./deploy-mirrors.sh` to copy the current commit to both (`./deploy-mirrors.sh card` for just one).
 - DNS at the registrar, one record per subdomain: `CNAME`, host `invite` (or `card`), value `<your-github-username>.github.io`.
 - Once the certificate is issued: `gh api -X PUT repos/<your-github-username>/aakriti-hitesh-wedding-card/pages -F https_enforced=true`
-- card.thehiteshaakritiwedding.in is the main site with the bride's family name taken out everywhere (names, parents, RSVP contact, page description, calendar entry). `deploy-mirrors.sh` strips it from `index.html` when it publishes that copy, and refuses to publish if any mention is left. On invite.thehiteshaakritiwedding.in a script in `index.html` names the bride's family first (blessings card and RSVP contacts) and opens phones on `frames/0-invite-bride.jpg` ("Aakriti weds Hitesh") instead of `frames/0-invite.jpg`.
+- card.thehiteshaakritiwedding.in is the main site with the bride's family name taken out everywhere (names, parents, RSVP contact, page description, calendar entry). `deploy-mirrors.sh` strips it from `index.html` when it publishes that copy, and refuses to publish if any mention is left. On invite.thehiteshaakritiwedding.in a script in `index.html` names the bride's family first (blessings card and RSVP contacts) and opens phones on `frames/0-invite-bride.webp` ("Aakriti weds Hitesh") instead of `frames/0-invite.webp`.
 
 ## Notes
 
 - Keep `hd/`, `pv/` and `frames/` next to `index.html`. Landscape screens stream the frames from `hd/` and `pv/`, nearest the viewer's scroll position first; portrait screens download only the six images in `frames/`, the first one up front and the rest behind it.
-- To replace a phone frame, export the 1536×2720 source at 1080 px wide and keep the file name, for example:
-  `sips -s format jpeg -s formatOptions 72 -Z 1913 source.png --out frames/1-tilak.jpg`
-  The order and per-frame crop (`pos`) live in the `FRAMES` list in `index.html`.
+- To replace a phone frame, drop the new file into `frames/` under the same name, untouched: no resizing or re-compressing. The order and per-frame crop (`pos`) live in the `FRAMES` list in `index.html`.
+- `audio/background.m4a` is the supplied AAC recording moved into an MP4 container without re-encoding (`ffmpeg -i in.aac -c:a copy -bsf:a aac_adtstoasc -movflags +faststart audio/background.m4a`). It starts on the visitor's first tap or swipe, since browsers block sound before that, and the button beside the menu mutes it.
 - To preview locally, run `python3 -m http.server` in this folder and open http://localhost:8000. Double-clicking `index.html` won't load the full-quality frames.
