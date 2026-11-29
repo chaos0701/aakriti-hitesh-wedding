@@ -185,6 +185,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sw{display:inline-flex;gap:3px}
 .facts dd .sw{display:flex;justify-content:center;margin-top:.4rem}
 .sw i{width:15px;height:15px;border-radius:50%;border:1px solid rgba(58,38,22,.25)}
+/* Each colour dot can be tapped for its name; the invisible margin makes it an easier target. */
+.sw i{position:relative;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.sw i::after{content:"";position:absolute;inset:-7px -3px}
+.sw i.on{outline:2px solid var(--bronze);outline-offset:2px}
+.sw-tip{position:fixed;z-index:30;left:0;top:0;transform:translate(-50%,-100%);background:var(--ink);color:var(--ivory);font-family:var(--text);font-style:normal;font-weight:600;font-size:.95rem;line-height:1.2;white-space:nowrap;padding:.35rem .7rem;border-radius:999px;box-shadow:0 6px 18px rgba(30,18,8,.4);pointer-events:none;opacity:0;transition:opacity .15s}
+.sw-tip.show{opacity:1}
+.sw-tip.below{transform:translate(-50%,0)}
+.sw-tip.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--ink)}
+.sw-tip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--ink)}
 .ev a{font-size:1rem;display:inline-block;margin-top:.45rem}
 .venue{text-align:center;margin-top:1.75rem;padding-top:1.75rem;border-top:1px solid var(--line)}
 .map{display:block;border:1.5px solid var(--bronze-gold);border-radius:50% 50% 10px 10px / 4rem 4rem 10px 10px;padding:6px;background:var(--ivory);overflow:hidden;transition:box-shadow .25s}
@@ -885,6 +894,31 @@ body{font-weight:500}
   }
   addEventListener('resize',size,{passive:true});
   size();requestAnimationFrame(tick);
+})();
+
+/* Colour dots: tap one to see what the colour is called. */
+(function(){
+  const NAMES={'#F2C9CF':'Blush pink','#CFE3D2':'Mint green','#D6D3EC':'Lavender','#F6E3C4':'Peach',
+    '#1E1A17':'Black','#D3AE66':'Gold','#C9CBD1':'Silver',
+    '#F5C518':'Yellow','#F28C28':'Orange','#FFFFFF':'White',
+    '#FBF6EA':'Ivory','#E9D7B0':'Champagne','#C9A24A':'Gold'};
+  const nameOf=el=>{const m=/#[0-9a-f]{6}/i.exec(el.getAttribute('style')||'');return m?NAMES[m[0].toUpperCase()]:''};
+  document.querySelectorAll('.sw i').forEach(el=>{const n=nameOf(el);if(n)el.title=n});
+  const tip=document.createElement('div');tip.className='sw-tip';tip.setAttribute('role','status');document.body.appendChild(tip);
+  let cur=null,timer=0;
+  const hide=()=>{clearTimeout(timer);tip.classList.remove('show');if(cur)cur.classList.remove('on');cur=null};
+  addEventListener('click',e=>{
+    const el=e.target.closest&&e.target.closest('.sw i'),n=el&&nameOf(el);
+    if(!n||el===cur){hide();return}
+    hide();cur=el;el.classList.add('on');tip.textContent=n;
+    const r=el.getBoundingClientRect(),half=tip.offsetWidth/2+8;
+    tip.style.left=Math.min(innerWidth-half,Math.max(half,r.left+r.width/2))+'px';
+    /* under the dot on the phone label, where the theme's name sits right above it; over the dot elsewhere */
+    const below=!!el.closest('.tag');tip.classList.toggle('below',below);
+    tip.style.top=(below?r.bottom+9:r.top-9)+'px';
+    tip.classList.add('show');timer=setTimeout(hide,2500);
+  });
+  addEventListener('scroll',hide,{passive:true});
 })();
 
 /* Background music. The file is the supplied recording, untouched apart from its container, and plays at full
