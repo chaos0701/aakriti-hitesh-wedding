@@ -95,6 +95,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero-date{font-family:var(--display);font-size:1.2rem;color:var(--ink);margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--line)}
 .hero-place{font-style:italic;color:var(--ink-soft);font-size:1.05rem}
 .cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(clamp(1rem,4vh,2.25rem) + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:.55rem;opacity:var(--cue,1);transition:opacity .3s;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cue.bare span{display:none}
+.cue.bare b{width:2.75rem;height:2.75rem}
+/* Phones: the bare arrow sits low, and the cards keep a clear strip at their foot for it so it never covers their words. */
+@media (orientation:portrait){.cue.bare{bottom:calc(.55rem + env(safe-area-inset-bottom,0px))}.chapter .card{padding-bottom:3.6rem}}
 .cue:focus-visible b{outline:2px solid var(--ivory);outline-offset:3px}
 .cue span{background:rgba(250,244,232,.95);color:var(--bronze);border:1px solid var(--bronze-gold);border-radius:999px;padding:.3rem 1rem;font-size:1.02rem;box-shadow:0 6px 20px rgba(30,18,8,.35)}
 .cue b{display:grid;place-items:center;width:3.25rem;height:3.25rem;border-radius:50%;background:var(--bronze);border:2px solid var(--ivory);box-shadow:0 8px 24px rgba(30,18,8,.5);animation:nudge 1.8s ease-in-out infinite}
@@ -760,15 +764,17 @@ body{font-weight:500}
     if(dim)dim.style.opacity=(dimO*.4).toFixed(3);
     railItems.forEach((li,i)=>{li.classList.toggle('on',i===railOn);li.classList.toggle('done',i<railOn)});
     stage.style.setProperty('--rail',(!MOB&&cur>=2&&cur<LAST&&!GAP.has(cur))?1:0);
-    const cueOn=s<SEGS[0][2]*.2;stage.style.setProperty('--cue',cueOn?1:0);
+    /* The cue shows on the opening frame, and on phones again as a bare arrow once a scene has been on screen for five seconds. */
+    const opening=s<SEGS[0][2]*.2,cueOn=opening||hint;stage.style.setProperty('--cue',cueOn?1:0);
+    if(cueOn)cue.classList.toggle('bare',!opening);
     if(cueOn!==cueWas){cueWas=cueOn;cue.style.pointerEvents=cueOn?'':'none';cue.tabIndex=cueOn?0:-1}
     stage.style.setProperty('--p',(s/tot).toFixed(4));
   }
   /* Tapping the cue scrolls to the blessings card, the first step inside. */
-  const cue=document.getElementById('cue');let cueWas=true;
+  const cue=document.getElementById('cue');let cueWas=true,hint=false;
   cue.addEventListener('click',()=>{
     const r=film.getBoundingClientRect(),span=r.height-stage.clientHeight;
-    if(MOB){glide(stopY(1),GLIDE);return}
+    if(MOB){const y=nextStop(1);if(y!==null)glide(y,GLIDE);return}
     scrollTo({top:scrollY+r.top+span*cum[1]/tot,behavior:reduce?'auto':'smooth'});
   });
   /* Menu: open/close, and jump into the film at each event's segment (a point where its card or frame is fully shown). */
@@ -882,8 +888,16 @@ body{font-weight:500}
     });
     settle();
   }
+  /* phones: how long the page has been still on a scene */
+  const HINT_AFTER=5000;let restY=-1,restAt=0;
+  function rested(now){
+    const y=scrollY;
+    if(gliding||Math.abs(y-restY)>1){restY=y;restAt=now;return false}
+    return now-restAt>=HINT_AFTER&&y<afterY()-2;
+  }
   let cur=0;
-  function tick(){
+  function tick(now){
+    if(MOB)hint=rested(now||performance.now());
     const target=scrollPos();
     const prev=cur;
     if(reduce)cur=target;else{cur+=(target-cur)*.16;if(Math.abs(target-cur)<.02)cur=target}
