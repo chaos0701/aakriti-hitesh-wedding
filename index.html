@@ -905,10 +905,11 @@ body{font-weight:500}
   const nameOf=el=>{const m=/#[0-9a-f]{6}/i.exec(el.getAttribute('style')||'');return m?NAMES[m[0].toUpperCase()]:''};
   document.querySelectorAll('.sw i').forEach(el=>{const n=nameOf(el);if(n)el.title=n});
   const tip=document.createElement('div');tip.className='sw-tip';tip.setAttribute('role','status');document.body.appendChild(tip);
-  let cur=null,timer=0;
+  let cur=null,timer=0,shownY=0,lastTouch=0;
   const hide=()=>{clearTimeout(timer);tip.classList.remove('show');if(cur)cur.classList.remove('on');cur=null};
-  addEventListener('click',e=>{
-    const el=e.target.closest&&e.target.closest('.sw i'),n=el&&nameOf(el);
+  const dotOf=t=>t&&t.closest?t.closest('.sw i'):null;
+  function toggle(el){
+    const n=el&&nameOf(el);
     if(!n||el===cur){hide();return}
     hide();cur=el;el.classList.add('on');tip.textContent=n;
     const r=el.getBoundingClientRect(),half=tip.offsetWidth/2+8;
@@ -916,9 +917,29 @@ body{font-weight:500}
     /* under the dot on the phone label, where the theme's name sits right above it; over the dot elsewhere */
     const below=!!el.closest('.tag');tip.classList.toggle('below',below);
     tip.style.top=(below?r.bottom+9:r.top-9)+'px';
-    tip.classList.add('show');timer=setTimeout(hide,2500);
+    shownY=scrollY;tip.classList.add('show');timer=setTimeout(hide,3500);
+  }
+  /* Phones: read the tap straight from the touch. Inside the film the swipe handling claims touch moves, which on
+     some phones swallows the click that would otherwise follow, so the click alone can't be relied on there. */
+  let t0=null;
+  addEventListener('touchstart',e=>{
+    const el=e.touches.length===1?dotOf(e.target):null;
+    t0=el?{el,x:e.touches[0].clientX,y:e.touches[0].clientY,at:performance.now()}:null;
+    if(!el&&cur)hide();
+  },{passive:true,capture:true});
+  addEventListener('touchend',e=>{
+    const t=t0,c=e.changedTouches[0];t0=null;
+    if(!t||!c||performance.now()-t.at>700||Math.hypot(c.clientX-t.x,c.clientY-t.y)>14)return;
+    lastTouch=performance.now();toggle(t.el);
+  },{passive:true,capture:true});
+  addEventListener('touchcancel',()=>{t0=null},{passive:true,capture:true});
+  /* Mouse, keyboard and assistive taps arrive as clicks; a click that merely echoes a touch already handled is skipped. */
+  addEventListener('click',e=>{
+    if(performance.now()-lastTouch<700)return;
+    toggle(dotOf(e.target));
   });
-  addEventListener('scroll',hide,{passive:true});
+  /* Goes away once the page has really moved on, not on the few pixels a phone shifts as its toolbar settles. */
+  addEventListener('scroll',()=>{if(cur&&Math.abs(scrollY-shownY)>40)hide()},{passive:true});
 })();
 
 /* Background music. The file is the supplied recording, untouched apart from its container, and plays at full
