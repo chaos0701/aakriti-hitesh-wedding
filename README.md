@@ -51,7 +51,7 @@ GitHub Pages allows one custom domain per repository, so the same site is also p
 - After every push to the main site, run `./deploy-mirrors.sh` to copy the current commit to both (`./deploy-mirrors.sh card` for just one).
 - DNS at the registrar, one record per subdomain: `CNAME`, host `invite` (or `card`), value `<your-github-username>.github.io`.
 - Once the certificate is issued: `gh api -X PUT repos/<your-github-username>/aakriti-hitesh-wedding-card/pages -F https_enforced=true`
-- card.thehiteshaakritiwedding.in is the main site with one change, made by a script in `index.html`: the blessings card reads "Subhash Chand and Neeraj", without the family name. On invite.thehiteshaakritiwedding.in a script in `index.html` names the bride's family first (blessings card and RSVP contacts) and opens phones on `frames/0-invite-bride.jpg` ("Aakriti weds Hitesh") instead of `frames/0-invite.jpg`.
+- card.thehiteshaakritiwedding.in is the main site with the bride's family name taken out everywhere (names, parents, RSVP contact, page description, calendar entry). `deploy-mirrors.sh` strips it from `index.html` when it publishes that copy, and refuses to publish if any mention is left. On invite.thehiteshaakritiwedding.in a script in `index.html` names the bride's family first (blessings card and RSVP contacts) and opens phones on `frames/0-invite-bride.jpg` ("Aakriti weds Hitesh") instead of `frames/0-invite.jpg`.
 
 ## Notes
 

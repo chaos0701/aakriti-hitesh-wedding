@@ -2,7 +2,8 @@
 # Publishes the current commit to the extra GitHub Pages repos that serve the
 # site's subdomains (invite. and card.thehiteshaakritiwedding.in). GitHub Pages
 # allows one custom domain per repo, so each copy lives in its own repo and
-# differs only in its CNAME file.
+# differs only in its CNAME file. The card copy also has the bride's family name
+# taken out of index.html before it is published, so it appears nowhere on it.
 # Run it after every push to the main site. Needs git and the GitHub CLI (gh).
 #   ./deploy-mirrors.sh          # all subdomains
 #   ./deploy-mirrors.sh card     # just one
@@ -18,7 +19,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 mirror() {
   local SUB="$1" REPO="$BASE-$1" DOMAIN="$1.$APEX" NEW=0
-  local URL="https://github.com/$OWNER/$REPO.git" BLOB TREE PARENT="" MSG COMMIT
+  local URL="https://github.com/$OWNER/$REPO.git" BLOB TREE PARENT="" MSG COMMIT PAGE=""
 
   if ! gh repo view "$OWNER/$REPO" >/dev/null 2>&1; then
     gh repo create "$OWNER/$REPO" --public \
@@ -34,10 +35,24 @@ mirror() {
   # Build the tree of HEAD with only the CNAME swapped, without touching the
   # working folder or the real index.
   BLOB="$(printf '%s\n' "$DOMAIN" | git hash-object -w --stdin)"
+  if [ "$SUB" = card ]; then
+    # In visible text, in the page description and inside the calendar link.
+    git show HEAD:index.html | sed -e 's/ Malik//g' -e 's/%20Malik//g' > "$TMP/index.html"
+    if grep -qi malik "$TMP/index.html"; then
+      echo "card: a mention of the family name is left in index.html; not publishing." >&2
+      return 1
+    fi
+    PAGE="$(git hash-object -w "$TMP/index.html")"
+  fi
   TREE="$(
     export GIT_INDEX_FILE="$TMP/index-$SUB"
     git read-tree HEAD
     git update-index --add --cacheinfo "100644,$BLOB,CNAME"
+    if [ -n "$PAGE" ]; then
+      git update-index --add --cacheinfo "100644,$PAGE,index.html"
+      # this script spells the name out, so it stays off that copy
+      git update-index --force-remove deploy-mirrors.sh
+    fi
     git write-tree
   )"
 
