@@ -526,9 +526,9 @@ body{font-weight:500}
     </div>
     <div class="contacts">
       <div class="contact"><svg class="finial"><use href="#finial"/></svg><p class="side">Groom’s family</p><p class="who">Priya and Diljit Raghuvanshi</p></div>
-      <div class="contact" id="rsvp-bride" data-invite-who="Astha and Aarsh Gupta"><svg class="finial"><use href="#finial"/></svg><p class="side">Bride’s family</p><p class="who">Astha and Harsh Malik</p></div>
+      <div class="contact" id="rsvp-bride" data-invite-who="Astha and Aarsh Gupta|Harsh Malik"><svg class="finial"><use href="#finial"/></svg><p class="side">Bride’s family</p><p class="who">Astha and Harsh Malik</p></div>
     </div>
-    <script>/* invite. lists only its own RSVP contact; the card. copy is published without the bride's-side contact */(function(){var b=document.getElementById("rsvp-bride");if(b&&document.documentElement.classList.contains("bride-first")){b.querySelector(".who").textContent=b.getAttribute("data-invite-who");var c=b.parentNode;while(c.firstElementChild!==b)c.removeChild(c.firstElementChild);while(c.lastElementChild!==b)c.removeChild(c.lastElementChild);[].forEach.call(document.querySelectorAll("a.add-cal"),function(a){a.href=a.getAttribute("href").replace(/RSVP%3A[^&]*/,"RSVP%3A%20"+encodeURIComponent(b.getAttribute("data-invite-who")))})}})()</script>
+    <script>/* invite. lists only its own RSVP contact; the card. copy is published without the bride's-side contact */(function(){var b=document.getElementById("rsvp-bride");if(b&&document.documentElement.classList.contains("bride-first")){var n=b.getAttribute("data-invite-who").split("|"),w=b.querySelector(".who");w.textContent=n[0];for(var k=1;k<n.length;k++){var x=w.cloneNode();x.textContent=n[k];x.style.marginTop=".4rem";b.appendChild(x)}var c=b.parentNode;while(c.firstElementChild!==b)c.removeChild(c.firstElementChild);while(c.lastElementChild!==b)c.removeChild(c.lastElementChild);[].forEach.call(document.querySelectorAll("a.add-cal"),function(a){a.href=a.getAttribute("href").replace(/RSVP%3A[^&]*/,"RSVP%3A%20"+encodeURIComponent(n.join(", ")))})}})()</script>
   </section>
 </section>
 
