@@ -218,7 +218,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ornament{display:flex;justify-content:center;margin:clamp(3rem,7vw,4.5rem) 0}
 .ornament svg{width:200px;height:28px;stroke:var(--bronze-gold);fill:none}
 
-.add-cal{display:flex;align-items:center;justify-content:center;gap:.75rem;max-width:46rem;margin:1.75rem auto 0;padding:1.05rem 1.5rem;background:var(--bronze);color:var(--ivory);border:1.5px solid var(--bronze-gold);border-radius:999px;font-family:var(--display);font-size:clamp(1.2rem,3.2vw,1.5rem);text-decoration:none;white-space:nowrap;box-shadow:0 14px 34px rgba(122,74,31,.28);transition:background .2s,transform .2s}
+.add-cal{display:flex;align-items:center;justify-content:center;gap:.75rem;max-width:46rem;margin:1.75rem auto 0;padding:1.05rem 1.5rem;background:var(--bronze);color:var(--ivory);border:1.5px solid var(--bronze-gold);border-radius:999px;font-family:var(--display);font-size:clamp(.9rem,4.2vw,1.5rem);text-decoration:none;white-space:nowrap;box-shadow:0 14px 34px rgba(122,74,31,.28);transition:background .2s,transform .2s}
 .add-cal svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;flex:none}
 .add-cal:hover{background:#5E3814;color:var(--ivory);transform:translateY(-1px)}
 .add-cal:focus-visible{outline:2px solid var(--bronze);outline-offset:4px}
@@ -310,10 +310,10 @@ body{font-weight:500}
       <div class="card blessings">
         <svg class="finial"><use href="#finial"/></svg>
         <p class="when">With the blessings of their families</p>
-        <p class="title" id="host-a">Jitendra and Meena Raghuvanshi</p>
+        <p class="title" id="host-a" data-invite="Meena and Jitendra Raghuvanshi">Jitendra and Meena Raghuvanshi</p>
         <p class="when" style="margin:.1rem 0 .1rem">and</p>
-        <p class="title" id="host-b" style="margin-top:0">Subhash Chand and Neeraj Malik</p>
-        <script>if(document.documentElement.classList.contains("bride-first")){var a=document.getElementById("host-a"),b=document.getElementById("host-b"),t=a.textContent;a.textContent=b.textContent;b.textContent=t}</script>
+        <p class="title" id="host-b" style="margin-top:0" data-invite="Neeraj and Subhash Malik">Subhash Chand and Neeraj Malik</p>
+        <script>if(document.documentElement.classList.contains("bride-first")){var a=document.getElementById("host-a"),b=document.getElementById("host-b"),t=a.getAttribute("data-invite");a.textContent=b.getAttribute("data-invite");b.textContent=t}</script>
         <p class="line">invite you to celebrate the wedding of their children, Aakriti and Hitesh.</p>
       </div>
     </div>
@@ -461,7 +461,7 @@ body{font-weight:500}
         <p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Neemrana%20Fort-Palace%20Rajasthan">Open in Google Maps</a></p>
       </div>
       <div class="tips">
-        <h3>Good to know</h3>
+        <h3>Before you arrive</h3>
         <p>There is a good deal of walking within the fort, so please bring a comfortable pair of shoes.</p>
         <p>Do carry any regular medication with you: the nearest pharmacy is about half an hour away.</p>
       </div>
