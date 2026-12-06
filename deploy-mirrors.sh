@@ -41,6 +41,7 @@ mirror() {
     # groom's family, named as the family rather than as two people.
     git show HEAD:index.html | sed -e '/id="rsvp-bride"/d' \
       -e 's#<p class="side">Groom’s family</p><p class="who">[^<]*</p>#<p class="who">Raghuvanshi Family</p>#' \
+      -e 's/RSVP%3A[^&"]*/RSVP%3A%20Raghuvanshi%20Family/' \
       -e 's/ Malik//g' -e 's/%20Malik//g' > "$TMP/index.html"
     if grep -qi malik "$TMP/index.html"; then
       echo "card: a mention of the family name is left in index.html; not publishing." >&2
@@ -50,7 +51,8 @@ mirror() {
       echo "card: the bride's-side RSVP contact is still in index.html; not publishing." >&2
       return 1
     fi
-    if ! grep -q '<p class="who">Raghuvanshi Family</p>' "$TMP/index.html"; then
+    if ! grep -q '<p class="who">Raghuvanshi Family</p>' "$TMP/index.html" ||
+       ! grep -q 'RSVP%3A%20Raghuvanshi%20Family&' "$TMP/index.html"; then
       echo "card: the RSVP contact was not renamed in index.html; not publishing." >&2
       return 1
     fi
