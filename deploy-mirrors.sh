@@ -37,9 +37,15 @@ mirror() {
   BLOB="$(printf '%s\n' "$DOMAIN" | git hash-object -w --stdin)"
   if [ "$SUB" = card ]; then
     # In visible text, in the page description and inside the calendar link.
-    git show HEAD:index.html | sed -e 's/ Malik//g' -e 's/%20Malik//g' > "$TMP/index.html"
+    # The bride's-side RSVP contact is dropped too: that copy lists only the
+    # groom's family.
+    git show HEAD:index.html | sed -e '/id="rsvp-bride"/d' -e 's/ Malik//g' -e 's/%20Malik//g' > "$TMP/index.html"
     if grep -qi malik "$TMP/index.html"; then
       echo "card: a mention of the family name is left in index.html; not publishing." >&2
+      return 1
+    fi
+    if grep -q 'Bride’s family' "$TMP/index.html"; then
+      echo "card: the bride's-side RSVP contact is still in index.html; not publishing." >&2
       return 1
     fi
     PAGE="$(git hash-object -w "$TMP/index.html")"
