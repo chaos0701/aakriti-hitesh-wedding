@@ -526,7 +526,7 @@ body{font-weight:500}
     </div>
     <div class="contacts">
       <div class="contact"><svg class="finial"><use href="#finial"/></svg><p class="side">Groom’s family</p><p class="who">Priya and Diljit Raghuvanshi</p></div>
-      <div class="contact" id="rsvp-bride" data-invite-who="Astha and Aarsh Gupta|Harsh Malik"><svg class="finial"><use href="#finial"/></svg><p class="side">Bride’s family</p><p class="who">Aarsh and Astha Gupta</p><p class="who" style="margin-top:.4rem">Harsh Malik</p></div>
+      <div class="contact" id="rsvp-bride" data-invite-who="Aarsh and Astha Gupta|Harsh Malik"><svg class="finial"><use href="#finial"/></svg><p class="side">Bride’s family</p><p class="who">Aarsh and Astha Gupta</p><p class="who" style="margin-top:.4rem">Harsh Malik</p></div>
     </div>
     <script>/* invite. lists only its own RSVP contact; the card. copy is published without the bride's-side contact */(function(){var b=document.getElementById("rsvp-bride");if(b&&document.documentElement.classList.contains("bride-first")){var n=b.getAttribute("data-invite-who").split("|"),ws=b.querySelectorAll(".who");for(var k=0;k<ws.length;k++){if(k<n.length)ws[k].textContent=n[k];else ws[k].remove()}var c=b.parentNode;while(c.firstElementChild!==b)c.removeChild(c.firstElementChild);while(c.lastElementChild!==b)c.removeChild(c.lastElementChild);[].forEach.call(document.querySelectorAll("a.add-cal"),function(a){a.href=a.getAttribute("href").replace(/RSVP%3A[^&]*/,"RSVP%3A%20"+encodeURIComponent(n.join(", ")))})}})()</script>
   </section>
